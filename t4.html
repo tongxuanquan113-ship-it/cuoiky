@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T4 - Chuyển đổi giao diện sáng / tối</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Be Vietnam Pro','Segoe UI',Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    padding:24px;background:linear-gradient(135deg,#e0f2f1,#dbeafe);color:#16323a;transition:background .4s,color .4s}
+  .card{background:#fff;border-radius:20px;padding:36px 32px;max-width:480px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(13,148,136,.15);transition:background .4s,box-shadow .4s}
+  .icon{font-size:3rem;margin-bottom:8px}
+  h1{font-size:1.6rem;margin-bottom:8px}
+  p{color:#6b8490;margin-bottom:24px;transition:color .4s}
+  button{background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;border:0;padding:13px 28px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;
+    box-shadow:0 6px 16px rgba(37,99,235,.25);transition:.2s}
+  button:hover{transform:translateY(-2px)}
+  .back{color:#0f766e;text-decoration:none;font-weight:600}
+  .back:hover{text-decoration:underline}
+
+  /* Giao diện tối: chỉ cần thêm class "dark" vào <body> */
+  body.dark{background:linear-gradient(135deg,#0b1720,#111d33);color:#e5eef0}
+  body.dark .card{background:#17242c;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  body.dark p{color:#9fb4bd}
+  body.dark .back{color:#5eead4}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon" id="icon">☀️</div>
+    <h1>Chuyển đổi giao diện</h1>
+    <p>Nhấn nút bên dưới để chuyển qua lại giữa giao diện sáng và tối.</p>
+    <button id="toggleBtn">🌙 Bật chế độ tối</button>
+  </div>
+  <a class="back" href="trangchu.html">← Về trang chủ</a>
+
+  <script>
+    const btn = document.getElementById('toggleBtn');
+    const icon = document.getElementById('icon');
+
+    btn.addEventListener('click', () => {
+      // classList.toggle: có class "dark" thì xóa, chưa có thì thêm
+      const isDark = document.body.classList.toggle('dark');
+      btn.textContent = isDark ? '☀️ Bật chế độ sáng' : '🌙 Bật chế độ tối';
+      icon.textContent = isDark ? '🌙' : '☀️';
+    });
+  </script>
+</body>
+    
+</html>

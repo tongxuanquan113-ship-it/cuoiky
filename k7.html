@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K7 - Hiệu ứng thị sai (parallax)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro','Segoe UI',Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 16px;
+  color:#16323a;position:relative;overflow-x:hidden;
+  background:radial-gradient(circle at 15% 20%,#99f6e4 0,transparent 40%),radial-gradient(circle at 85% 80%,#bfdbfe 0,transparent 45%),#eef6f6}
+
+/* Thẻ chính */
+.card{position:relative;background:rgba(255,255,255,.92);border-radius:24px;padding:44px 36px 36px;max-width:500px;width:100%;text-align:center;
+  box-shadow:0 20px 50px rgba(13,148,136,.18);overflow:hidden;animation:rise .5s ease}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,#0d9488,#2563eb)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.badge{display:inline-block;background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.06em;padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.icon{width:78px;height:78px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;font-size:2.4rem;background:linear-gradient(135deg,#ccfbf1,#dbeafe);box-shadow:inset 0 0 0 1px rgba(13,148,136,.15)}
+h1{font-size:1.55rem;margin-bottom:8px}
+p.desc{color:#6b8490;margin-bottom:26px;font-size:.95rem}
+
+/* Ô nhập + nút */
+input{width:100%;padding:14px 16px;border:1.5px solid #d8e6e8;border-radius:14px;font:inherit;font-size:1.1rem;text-align:center;margin-bottom:14px;background:#f9fcfc;transition:.2s}
+input:hover{border-color:#b6d3d6}
+input:focus{outline:none;border-color:#0d9488;background:#fff;box-shadow:0 0 0 4px rgba(13,148,136,.15)}
+button{width:100%;background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;border:0;padding:14px 28px;border-radius:14px;font:inherit;font-size:1.02rem;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,.28);transition:.2s}
+button:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(37,99,235,.35)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Kết quả */
+.result{margin-top:22px;font-size:1.35rem;font-weight:700;min-height:1.8em;border-radius:14px;padding:6px}
+.result.even{color:#15803d;background:#dcfce7;padding:14px}
+.result.odd{color:#1d4ed8;background:#dbeafe;padding:14px}
+.result.err{color:#dc2626;background:#fee2e2;padding:14px;font-size:1rem}
+.result.sum{background:linear-gradient(135deg,#ccfbf1,#dbeafe);color:#0f766e;font-size:1.8rem;padding:18px}
+
+/* T5: đồng hồ */
+.big{font-size:6rem;font-weight:700;line-height:1;margin:6px 0 18px;background:linear-gradient(135deg,#0d9488,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big.end{background:none;color:#dc2626;animation:pulse .6s 3}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.bar{height:10px;background:#e3eef0;border-radius:999px;overflow:hidden;margin-bottom:24px}
+.bar div{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#0d9488,#2563eb);transition:width 1s linear}
+.bar div.end{background:#dc2626}
+
+/* T7: mảng */
+.arr{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.arr span{min-width:56px;background:#fff;border:2px solid #99f6e4;color:#0f766e;border-radius:14px;padding:12px 14px;font-size:1.3rem;font-weight:700;box-shadow:0 4px 10px rgba(13,148,136,.12)}
+.arr span:nth-child(even){border-color:#bfdbfe;color:#1d4ed8}
+
+/* T8: bảng cửu chương */
+.table{margin-top:20px;border:1px solid #d8e6e8;border-radius:16px;overflow:hidden;text-align:left}
+.table div{padding:11px 22px;border-top:1px solid #e3eef0;font-size:1.05rem;display:flex;justify-content:space-between;transition:.15s}
+.table div:first-child{border-top:0}
+.table div:nth-child(even){background:#f3fafa}
+.table div:hover{background:#ccfbf1}
+.table b{color:#0f766e}
+.table .err{color:#dc2626;justify-content:center}
+
+/* Điều hướng giữa các bài */
+.pager{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pager a{text-decoration:none;font-weight:700;font-size:.9rem;color:#0f766e;background:rgba(255,255,255,.85);border:1.5px solid #d8e6e8;padding:7px 16px;border-radius:999px;transition:.2s}
+.pager a:hover{background:#0d9488;color:#fff;border-color:transparent}
+.pager a.on{background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;border-color:transparent}
+.back{color:#0f766e;text-decoration:none;font-weight:600}
+.back:hover{text-decoration:underline}
+@media(max-width:480px){.card{padding:36px 22px 28px}.big{font-size:4.5rem}}
+
+
+body{display:block;padding:0;min-height:0;background:#eef6f6}
+.back{position:fixed;top:16px;left:16px;z-index:10;background:rgba(255,255,255,.92);padding:8px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.hero{position:relative;height:100vh;overflow:hidden;display:grid;place-items:center;text-align:center;color:#fff}
+.bg{position:absolute;left:0;right:0;top:-50vh;height:calc(100% + 50vh);will-change:transform;
+  background:radial-gradient(circle at 78% 30%,#fde68a 0,#fbbf24 6%,transparent 7%),
+    radial-gradient(ellipse at 20% 85%,rgba(255,255,255,.25) 0,transparent 30%),
+    radial-gradient(ellipse at 70% 70%,rgba(255,255,255,.2) 0,transparent 25%),
+    linear-gradient(180deg,#312e81 0%,#2563eb 45%,#0d9488 100%)}
+.hero-text{position:relative;padding:0 20px;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.hero-text h1{font-size:3rem;margin:10px 0}
+.hero-text p{font-size:1.1rem;opacity:.95}
+.hero-text .badge{text-shadow:none;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5)}
+.content{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:60px 20px 80px;display:grid;gap:24px}
+.content .card{max-width:none;text-align:left;padding:32px}
+.content h2{color:#0f766e;margin-bottom:8px}
+.content p{color:#4b6670;line-height:1.7}
+@media(max-width:600px){.hero-text h1{font-size:2rem}}
+
+</style>
+</head>
+<body>
+  <a class="back" href="trangchu.html">← Về trang chủ</a>
+  <section class="hero">
+    <div class="bg" id="bg"></div>
+    <div class="hero-text">
+      <span class="badge">BÀI K7</span>
+      <h1>Hiệu ứng thị sai</h1>
+      <p>Cuộn xuống để thấy ảnh nền di chuyển chậm hơn nội dung ↓</p>
+    </div>
+  </section>
+  <section class="content">
+    <div class="card"><h2>Parallax là gì?</h2><p>Parallax là hiệu ứng khiến lớp nền và lớp nội dung di chuyển với tốc độ khác nhau khi cuộn trang, tạo cảm giác chiều sâu.</p></div>
+    <div class="card"><h2>Cách thực hiện</h2><p>JavaScript lắng nghe sự kiện scroll, lấy giá trị window.scrollY rồi dịch chuyển ảnh nền với hệ số nhỏ hơn 1 (ở đây là 0.5), nên nền trôi chậm hơn nội dung.</p></div>
+    <div class="card"><h2>Thử cuộn lên xuống</h2><p>Khi bạn cuộn, các thẻ nội dung này trượt qua với tốc độ bình thường, còn hình nền phía trên chỉ di chuyển bằng một nửa tốc độ đó.</p></div>
+    <div class="card"><h2>Ứng dụng</h2><p>Hiệu ứng thường dùng ở trang giới thiệu, landing page, trang portfolio để tạo ấn tượng thị giác mạnh mà vẫn nhẹ nhàng.</p></div>
+  </section>
+  <script>
+    const bg = document.getElementById('bg');
+    const speed = 0.5; // 0.5 = nền cuộn chậm bằng một nửa nội dung
+
+    function parallax() {
+      bg.style.transform = `translateY(${window.scrollY * speed}px)`;
+    }
+
+    window.addEventListener('scroll', parallax);
+    parallax();
+  </script>
+</body>
+</html>

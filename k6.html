@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K6 - Di chuyển bằng phím mũi tên</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro','Segoe UI',Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 16px;
+  color:#16323a;position:relative;overflow-x:hidden;
+  background:radial-gradient(circle at 15% 20%,#99f6e4 0,transparent 40%),radial-gradient(circle at 85% 80%,#bfdbfe 0,transparent 45%),#eef6f6}
+
+/* Thẻ chính */
+.card{position:relative;background:rgba(255,255,255,.92);border-radius:24px;padding:44px 36px 36px;max-width:500px;width:100%;text-align:center;
+  box-shadow:0 20px 50px rgba(13,148,136,.18);overflow:hidden;animation:rise .5s ease}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,#0d9488,#2563eb)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.badge{display:inline-block;background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.06em;padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.icon{width:78px;height:78px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;font-size:2.4rem;background:linear-gradient(135deg,#ccfbf1,#dbeafe);box-shadow:inset 0 0 0 1px rgba(13,148,136,.15)}
+h1{font-size:1.55rem;margin-bottom:8px}
+p.desc{color:#6b8490;margin-bottom:26px;font-size:.95rem}
+
+/* Ô nhập + nút */
+input{width:100%;padding:14px 16px;border:1.5px solid #d8e6e8;border-radius:14px;font:inherit;font-size:1.1rem;text-align:center;margin-bottom:14px;background:#f9fcfc;transition:.2s}
+input:hover{border-color:#b6d3d6}
+input:focus{outline:none;border-color:#0d9488;background:#fff;box-shadow:0 0 0 4px rgba(13,148,136,.15)}
+button{width:100%;background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;border:0;padding:14px 28px;border-radius:14px;font:inherit;font-size:1.02rem;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,.28);transition:.2s}
+button:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(37,99,235,.35)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Kết quả */
+.result{margin-top:22px;font-size:1.35rem;font-weight:700;min-height:1.8em;border-radius:14px;padding:6px}
+.result.even{color:#15803d;background:#dcfce7;padding:14px}
+.result.odd{color:#1d4ed8;background:#dbeafe;padding:14px}
+.result.err{color:#dc2626;background:#fee2e2;padding:14px;font-size:1rem}
+.result.sum{background:linear-gradient(135deg,#ccfbf1,#dbeafe);color:#0f766e;font-size:1.8rem;padding:18px}
+
+/* T5: đồng hồ */
+.big{font-size:6rem;font-weight:700;line-height:1;margin:6px 0 18px;background:linear-gradient(135deg,#0d9488,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big.end{background:none;color:#dc2626;animation:pulse .6s 3}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.bar{height:10px;background:#e3eef0;border-radius:999px;overflow:hidden;margin-bottom:24px}
+.bar div{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#0d9488,#2563eb);transition:width 1s linear}
+.bar div.end{background:#dc2626}
+
+/* T7: mảng */
+.arr{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.arr span{min-width:56px;background:#fff;border:2px solid #99f6e4;color:#0f766e;border-radius:14px;padding:12px 14px;font-size:1.3rem;font-weight:700;box-shadow:0 4px 10px rgba(13,148,136,.12)}
+.arr span:nth-child(even){border-color:#bfdbfe;color:#1d4ed8}
+
+/* T8: bảng cửu chương */
+.table{margin-top:20px;border:1px solid #d8e6e8;border-radius:16px;overflow:hidden;text-align:left}
+.table div{padding:11px 22px;border-top:1px solid #e3eef0;font-size:1.05rem;display:flex;justify-content:space-between;transition:.15s}
+.table div:first-child{border-top:0}
+.table div:nth-child(even){background:#f3fafa}
+.table div:hover{background:#ccfbf1}
+.table b{color:#0f766e}
+.table .err{color:#dc2626;justify-content:center}
+
+/* Điều hướng giữa các bài */
+.pager{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pager a{text-decoration:none;font-weight:700;font-size:.9rem;color:#0f766e;background:rgba(255,255,255,.85);border:1.5px solid #d8e6e8;padding:7px 16px;border-radius:999px;transition:.2s}
+.pager a:hover{background:#0d9488;color:#fff;border-color:transparent}
+.pager a.on{background:linear-gradient(135deg,#0d9488,#2563eb);color:#fff;border-color:transparent}
+.back{color:#0f766e;text-decoration:none;font-weight:600}
+.back:hover{text-decoration:underline}
+@media(max-width:480px){.card{padding:36px 22px 28px}.big{font-size:4.5rem}}
+
+
+.arena{position:relative;height:280px;background:#f3fafa;border:2px dashed #99f6e4;border-radius:18px;overflow:hidden}
+#block{position:absolute;left:50%;margin-left:-37px;width:74px;height:74px;border-radius:18px;background:linear-gradient(135deg,#0d9488,#2563eb);box-shadow:0 10px 24px rgba(37,99,235,.35);transition:top .12s}
+.keys{margin-top:16px;color:#6b8490;font-size:.92rem}
+kbd{display:inline-block;background:#fff;border:1.5px solid #d8e6e8;border-bottom-width:3px;border-radius:8px;padding:2px 10px;font-weight:700;color:#0f766e}
+
+</style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">BÀI K6</span>
+    <div class="icon">⌨️</div>
+    <h1>Di chuyển bằng bàn phím</h1>
+    <p class="desc">Dùng phím mũi tên để dịch chuyển khối lên hoặc xuống.</p>
+    <div class="arena" id="arena"><div id="block"></div></div>
+    <div class="keys">Bấm <kbd>↑</kbd> để lên &nbsp;·&nbsp; <kbd>↓</kbd> để xuống</div>
+  </div>
+  <a class="back" href="trangchu.html">← Về trang chủ</a>
+  <script>
+    const arena = document.getElementById('arena');
+    const block = document.getElementById('block');
+    const step = 20;
+    let y = (arena.clientHeight - block.offsetHeight) / 2;
+    block.style.top = y + 'px';
+
+    function moveBlock(e) {
+      const maxY = arena.clientHeight - block.offsetHeight;
+      if (e.key === 'ArrowUp') {
+        y = Math.max(0, y - step);       // lên trên
+      } else if (e.key === 'ArrowDown') {
+        y = Math.min(maxY, y + step);    // xuống dưới
+      } else {
+        return;
+      }
+      e.preventDefault();                // không cho trang cuộn theo phím
+      block.style.top = y + 'px';
+    }
+
+    document.addEventListener('keydown', moveBlock);
+  </script>
+</body>
+</html>
